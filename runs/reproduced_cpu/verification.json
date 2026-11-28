@@ -1,0 +1,153 @@
+{
+  "verified_at_utc": "2026-11-28T19:32:29.537550+00:00",
+  "original_artifact_sha256": {
+    "runs/movielens_cpu/results.json": "be3bd1c61cbb56e8407786e5cd658934dbf0c528ac0b001c45220f24da59680a",
+    "runs/movielens_cpu/checkpoint.pt": "d6365631c7c51d22a1288396588fca0ccb7ce792c3cf0fd16f6834d6e360297e",
+    "runs/movielens_cpu/profile.txt": "ae3468a333fe885c1957091d892827361616ad942bd9b6e8dbfa0181249e97a9"
+  },
+  "reproduced_results_sha256": "b7ccdbe08c3a1475ab7e277171e197fdd2d5419aede2bf21073ec4bfe1e94594",
+  "data_sha256": "06416e597f82b7342361e41163890c81036900f418ad91315590814211dca490",
+  "cpu_model_new_run": "AMD EPYC 9V74 80-Core Processor",
+  "environment": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "processor": "",
+    "logical_cpus": 9,
+    "torch": "2.15.0+cpu",
+    "device": "cpu",
+    "torch_threads": 2,
+    "cuda_device_count": 0,
+    "world_size": 1,
+    "python": "3.12.14",
+    "numpy": "2.5.5"
+  },
+  "checks": {
+    "unit_tests": {
+      "passed": 10,
+      "failed": 0
+    },
+    "synthetic_training": "passed",
+    "full_movielens_training": "passed",
+    "recorded_metrics_validator": "passed",
+    "editable_install_and_entrypoint": "passed",
+    "offline_recommendation": "passed",
+    "notebook": {
+      "code_cells_passed": 5,
+      "mode": "sequential_in_process_ipython",
+      "limitation": "The environment disallows socket binding, so a separate Jupyter kernel could not be launched. All notebook cells and outputs were validated in-process."
+    },
+    "compile": "measured",
+    "hnsw": "measured",
+    "cuda_amp_ddp": "not_executed_no_gpu",
+    "github_actions": "workflow_added_remote_status_not_recorded_here"
+  },
+  "selected_variant_original": "retrieval_only",
+  "selected_variant_reproduced": "retrieval_only",
+  "test_metric_comparisons": [
+    {
+      "model": "popularity",
+      "metric": "hit_rate_at_10",
+      "original": 0.08546059933407325,
+      "reproduced": 0.08546059933407325,
+      "exact_match": true
+    },
+    {
+      "model": "popularity",
+      "metric": "ndcg_at_10",
+      "original": 0.043120256936245834,
+      "reproduced": 0.043120256936245834,
+      "exact_match": true
+    },
+    {
+      "model": "popularity",
+      "metric": "catalog_coverage_at_10",
+      "original": 0.055074257425742575,
+      "reproduced": 0.055074257425742575,
+      "exact_match": true
+    },
+    {
+      "model": "retrieval_only",
+      "metric": "hit_rate_at_10",
+      "original": 0.11172770995190529,
+      "reproduced": 0.11172770995190529,
+      "exact_match": true
+    },
+    {
+      "model": "retrieval_only",
+      "metric": "ndcg_at_10",
+      "original": 0.05566145427307287,
+      "reproduced": 0.05566145427307287,
+      "exact_match": true
+    },
+    {
+      "model": "retrieval_only",
+      "metric": "catalog_coverage_at_10",
+      "original": 0.09900990099009901,
+      "reproduced": 0.09900990099009901,
+      "exact_match": true
+    },
+    {
+      "model": "sequence_ranker",
+      "metric": "hit_rate_at_10",
+      "original": 0.05549389567147614,
+      "reproduced": 0.05549389567147614,
+      "exact_match": true
+    },
+    {
+      "model": "sequence_ranker",
+      "metric": "ndcg_at_10",
+      "original": 0.02586510097191063,
+      "reproduced": 0.02586510097191063,
+      "exact_match": true
+    },
+    {
+      "model": "sequence_ranker",
+      "metric": "catalog_coverage_at_10",
+      "original": 0.08168316831683169,
+      "reproduced": 0.08168316831683169,
+      "exact_match": true
+    },
+    {
+      "model": "student_without_distillation",
+      "metric": "hit_rate_at_10",
+      "original": 0.049944506104328525,
+      "reproduced": 0.049944506104328525,
+      "exact_match": true
+    },
+    {
+      "model": "student_without_distillation",
+      "metric": "ndcg_at_10",
+      "original": 0.0235868132295231,
+      "reproduced": 0.0235868132295231,
+      "exact_match": true
+    },
+    {
+      "model": "student_without_distillation",
+      "metric": "catalog_coverage_at_10",
+      "original": 0.0686881188118812,
+      "reproduced": 0.0686881188118812,
+      "exact_match": true
+    },
+    {
+      "model": "student_distilled",
+      "metric": "hit_rate_at_10",
+      "original": 0.052349241583425826,
+      "reproduced": 0.052349241583425826,
+      "exact_match": true
+    },
+    {
+      "model": "student_distilled",
+      "metric": "ndcg_at_10",
+      "original": 0.025024986436884798,
+      "reproduced": 0.025024986436884798,
+      "exact_match": true
+    },
+    {
+      "model": "student_distilled",
+      "metric": "catalog_coverage_at_10",
+      "original": 0.04517326732673267,
+      "reproduced": 0.04517326732673267,
+      "exact_match": true
+    }
+  ],
+  "timing_note": "Historical and new timings remain separate; hardware/run variation prevents universal speedup claims."
+}

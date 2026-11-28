@@ -1,0 +1,556 @@
+{
+  "dataset": "MovieLens rating events",
+  "seed": 7,
+  "config": {
+    "data": "/workspace/scratch/1d43edcd77a1/recsys_data/u.data",
+    "demo": false,
+    "out": "runs/movielens_cpu",
+    "epochs": 3,
+    "batch_size": 256,
+    "max_history": 20,
+    "candidates": 100,
+    "negatives": 8,
+    "seed": 7,
+    "threads": 2,
+    "device": "cpu",
+    "amp": false,
+    "compile": true,
+    "ann": true,
+    "repeats": 100,
+    "max_train": 0
+  },
+  "data": {
+    "raw_events": 100000,
+    "positive_events": 55375,
+    "unique_users": 943,
+    "warm_catalog_items": 1616,
+    "train_cutoff_unix": 889237269,
+    "validation_cutoff_unix": 891382271,
+    "positive_threshold": 4.0,
+    "max_history": 20,
+    "skipped": {
+      "train": {
+        "cold_item": 0,
+        "no_past_positive": 1332,
+        "repeat_positive": 0,
+        "no_eligible_negative": 0
+      },
+      "validation": {
+        "cold_item": 29,
+        "no_past_positive": 231,
+        "repeat_positive": 0,
+        "no_eligible_negative": 0
+      },
+      "test": {
+        "cold_item": 66,
+        "no_past_positive": 157,
+        "repeat_positive": 0,
+        "no_eligible_negative": 0
+      }
+    },
+    "history_policy": "Strictly earlier timestamps; rolling observed histories; frozen model at evaluation",
+    "seen_policy": "Exclude all previously rated items, at every rating level; neural history contains only positive ratings",
+    "timestamp_ties": "Equal-time events are never used to predict one another; deterministic item order represents prior tied groups",
+    "catalog_policy": "Items observed in training period, including low ratings; no metadata model for cold items",
+    "examples": {
+      "train": 42740,
+      "validation": 5414,
+      "test": 5406
+    }
+  },
+  "hardware": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "processor": "",
+    "logical_cpus": 9,
+    "torch": "2.15.0+cpu",
+    "device": "cpu",
+    "torch_threads": 2,
+    "cuda_device_count": 0,
+    "world_size": 1
+  },
+  "training_seconds": 48.35546531399996,
+  "training": {
+    "retrieval": [
+      {
+        "epoch": 1,
+        "loss": 6.890531706151752,
+        "seconds": 1.8932017849992917,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0
+      },
+      {
+        "epoch": 2,
+        "loss": 6.295997045416112,
+        "seconds": 1.7104765240001143,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0
+      },
+      {
+        "epoch": 3,
+        "loss": 6.153142391145926,
+        "seconds": 1.9234249860001,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0
+      }
+    ],
+    "teacher": [
+      {
+        "epoch": 1,
+        "loss": 0.5573977445490627,
+        "seconds": 6.525484041000709,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.5573977445490627,
+        "distillation_kl": 0.0
+      },
+      {
+        "epoch": 2,
+        "loss": 0.43380735685293176,
+        "seconds": 6.3147463139994215,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.43380735685293176,
+        "distillation_kl": 0.0
+      },
+      {
+        "epoch": 3,
+        "loss": 0.3824671498625759,
+        "seconds": 6.491705802999604,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.3824671498625759,
+        "distillation_kl": 0.0
+      }
+    ],
+    "student_without_distillation": [
+      {
+        "epoch": 1,
+        "loss": 0.6090621157622973,
+        "seconds": 3.398775601000125,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.6090621157622973,
+        "distillation_kl": 0.0
+      },
+      {
+        "epoch": 2,
+        "loss": 0.49787844203039483,
+        "seconds": 3.3858567929992205,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.49787844203039483,
+        "distillation_kl": 0.0
+      },
+      {
+        "epoch": 3,
+        "loss": 0.4361249200919548,
+        "seconds": 3.503248789999816,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.4361249200919548,
+        "distillation_kl": 0.0
+      }
+    ],
+    "student_distilled": [
+      {
+        "epoch": 1,
+        "loss": 0.6078122376001043,
+        "seconds": 4.063642408000305,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.5904025967120009,
+        "distillation_kl": 0.15630546980265095
+      },
+      {
+        "epoch": 2,
+        "loss": 0.36744001940359955,
+        "seconds": 4.061278666999897,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.45674606838904647,
+        "distillation_kl": 0.06953349195849577
+      },
+      {
+        "epoch": 3,
+        "loss": 0.2539321010490417,
+        "seconds": 4.221005739000248,
+        "examples": 42740,
+        "world_size": 1,
+        "dropped_examples": 0,
+        "pairwise_loss": 0.39959707853110193,
+        "distillation_kl": 0.027066781092042892
+      }
+    ]
+  },
+  "quality": {
+    "validation": {
+      "queries": 5414,
+      "candidate_k": 100,
+      "retrieval_hit_rate_at_k": 0.4765422977465829,
+      "metrics": {
+        "popularity": {
+          "hit_rate_at_10": 0.09087550794237163,
+          "ndcg_at_10": 0.047305282583789805,
+          "catalog_coverage_at_10": 0.04826732673267327
+        },
+        "retrieval_only": {
+          "hit_rate_at_10": 0.11544144809752493,
+          "ndcg_at_10": 0.060058705208704044,
+          "catalog_coverage_at_10": 0.0922029702970297
+        },
+        "sequence_ranker": {
+          "hit_rate_at_10": 0.05079423716291097,
+          "ndcg_at_10": 0.02550137016576817,
+          "catalog_coverage_at_10": 0.08168316831683169
+        },
+        "student_without_distillation": {
+          "hit_rate_at_10": 0.04894717399335057,
+          "ndcg_at_10": 0.022349571329577628,
+          "catalog_coverage_at_10": 0.07487623762376237
+        },
+        "student_distilled": {
+          "hit_rate_at_10": 0.05042482452899889,
+          "ndcg_at_10": 0.02553710934857755,
+          "catalog_coverage_at_10": 0.04888613861386139
+        }
+      },
+      "protocol": "full warm-catalog retrieval; no target injection; single next-positive-rating target per query"
+    },
+    "test": {
+      "queries": 5406,
+      "candidate_k": 100,
+      "retrieval_hit_rate_at_k": 0.47373288938216795,
+      "metrics": {
+        "popularity": {
+          "hit_rate_at_10": 0.08546059933407325,
+          "ndcg_at_10": 0.043120256936245834,
+          "catalog_coverage_at_10": 0.055074257425742575
+        },
+        "retrieval_only": {
+          "hit_rate_at_10": 0.11172770995190529,
+          "ndcg_at_10": 0.05566145427307287,
+          "catalog_coverage_at_10": 0.09900990099009901
+        },
+        "sequence_ranker": {
+          "hit_rate_at_10": 0.05549389567147614,
+          "ndcg_at_10": 0.02586510097191063,
+          "catalog_coverage_at_10": 0.08168316831683169
+        },
+        "student_without_distillation": {
+          "hit_rate_at_10": 0.049944506104328525,
+          "ndcg_at_10": 0.0235868132295231,
+          "catalog_coverage_at_10": 0.0686881188118812
+        },
+        "student_distilled": {
+          "hit_rate_at_10": 0.052349241583425826,
+          "ndcg_at_10": 0.025024986436884798,
+          "catalog_coverage_at_10": 0.04517326732673267
+        }
+      },
+      "protocol": "full warm-catalog retrieval; no target injection; single next-positive-rating target per query"
+    },
+    "test_acceleration_variants": {
+      "queries": 5406,
+      "candidate_k": 100,
+      "retrieval_hit_rate_at_k": 0.47373288938216795,
+      "metrics": {
+        "popularity": {
+          "hit_rate_at_10": 0.08546059933407325,
+          "ndcg_at_10": 0.043120256936245834,
+          "catalog_coverage_at_10": 0.055074257425742575
+        },
+        "retrieval_only": {
+          "hit_rate_at_10": 0.11172770995190529,
+          "ndcg_at_10": 0.05566145427307287,
+          "catalog_coverage_at_10": 0.09900990099009901
+        },
+        "student_int8_linear": {
+          "hit_rate_at_10": 0.05197928227894932,
+          "ndcg_at_10": 0.02482723990745382,
+          "catalog_coverage_at_10": 0.04517326732673267
+        },
+        "student_compiled": {
+          "hit_rate_at_10": 0.052349241583425826,
+          "ndcg_at_10": 0.025024986436884798,
+          "catalog_coverage_at_10": 0.04517326732673267
+        }
+      },
+      "protocol": "full warm-catalog retrieval; no target injection; single next-positive-rating target per query"
+    }
+  },
+  "performance": {
+    "candidate_k": 100,
+    "history_length": 20,
+    "latency": {
+      "teacher_naive_candidate_loop": {
+        "mean_ms": 83.80701895002858,
+        "p50_ms": 82.7602540002772,
+        "p95_ms": 87.80334760044754,
+        "p99_ms": 97.83973431992307,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 190.9147968804413,
+        "warmup_iterations": 2,
+        "measured_iterations": 20,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "teacher_vectorized": {
+        "mean_ms": 1.213326729975961,
+        "p50_ms": 1.184845500119991,
+        "p95_ms": 1.3948323997283296,
+        "p99_ms": 1.4408478097266206,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 13186.884954159874,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "student_vectorized": {
+        "mean_ms": 0.33230128003197024,
+        "p50_ms": 0.31491849995290977,
+        "p95_ms": 0.42247045007570694,
+        "p99_ms": 0.49431151986937083,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 48149.07724237675,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "student_int8_linear": {
+        "mean_ms": 0.26486550999834435,
+        "p50_ms": 0.2444199999445118,
+        "p95_ms": 0.3518522502872656,
+        "p99_ms": 0.42633213013687077,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 60408.01612901587,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "student_compiled": {
+        "mean_ms": 0.10239493002700328,
+        "p50_ms": 0.09222100015904289,
+        "p95_ms": 0.14698959971610745,
+        "p99_ms": 0.1941315701878921,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 156257.73654789868,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process",
+        "first_call_seconds_including_compile": 1.1736194550003347
+      },
+      "retrieval_recompute_item_tower": {
+        "mean_ms": 0.36886195002807654,
+        "p50_ms": 0.34000599953287747,
+        "p95_ms": 0.5441336994863376,
+        "p99_ms": 0.751040910299708,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 43376.661644775595,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "retrieval_cached_item_vectors": {
+        "mean_ms": 0.3080026399857161,
+        "p50_ms": 0.3002024996021646,
+        "p95_ms": 0.37614949942508247,
+        "p99_ms": 0.4724945905581996,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 51947.60668526093,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "pipeline_teacher": {
+        "mean_ms": 1.4448385199102631,
+        "p50_ms": 1.3537840000026335,
+        "p95_ms": 1.763104500469126,
+        "p99_ms": 2.0370359403023093,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 11073.901878663739,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "pipeline_student": {
+        "mean_ms": 0.5720324299909407,
+        "p50_ms": 0.5623285001092881,
+        "p95_ms": 0.6587682498320646,
+        "p99_ms": 0.7595251402108262,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 27970.442165758664,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "pipeline_student_int8_linear": {
+        "mean_ms": 0.6877803199677146,
+        "p50_ms": 0.6756650000170339,
+        "p95_ms": 0.7806709505530307,
+        "p99_ms": 0.8813887798260113,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 23263.241961839012,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      },
+      "pipeline_student_compiled": {
+        "mean_ms": 0.514522260036756,
+        "p50_ms": 0.5063110006631177,
+        "p95_ms": 0.6126292501903663,
+        "p99_ms": 0.6328272604332601,
+        "batch_size": 16,
+        "closed_loop_examples_per_second": 31096.80813198831,
+        "warmup_iterations": 10,
+        "measured_iterations": 100,
+        "device": "cpu",
+        "torch_version": "2.15.0+cpu",
+        "cpu_threads": 2,
+        "measurement_scope": "warm_serial_in_process"
+      }
+    },
+    "serialized_state_dict_bytes": {
+      "teacher": 327810,
+      "student": 116049,
+      "student_int8_linear": 111100
+    },
+    "notes": [
+      "CPU/CUDA wall-clock timings on a fixed batch after warmup.",
+      "Serial in-process timings exclude feature RPC, service queues, serialization, and network.",
+      "INT8 mode quantizes Linear layers only; embeddings remain FP32.",
+      "No concurrent-QPS or distributed-scaling claim follows from this benchmark."
+    ]
+  },
+  "ann": {
+    "status": "measured",
+    "overlap": {
+      "mean_overlap": 1.0,
+      "evaluated_queries": 16,
+      "empty_exact_queries": 0,
+      "per_query_overlap": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "per_query_denominator": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "k": 100,
+      "metric_scope": "ANN_vs_exact_neighbors_not_relevance_recall"
+    },
+    "latency": {
+      "mean_ms": 1.6557032000400795,
+      "p50_ms": 1.6264005002994963,
+      "p95_ms": 1.833700899987889,
+      "p99_ms": 2.1445268105890154,
+      "batch_size": 16,
+      "closed_loop_examples_per_second": 9663.5677213239,
+      "warmup_iterations": 10,
+      "measured_iterations": 100,
+      "device": "cpu",
+      "torch_version": "2.15.0+cpu",
+      "cpu_threads": 2,
+      "measurement_scope": "warm_serial_in_process"
+    },
+    "test_quality": {
+      "queries": 5406,
+      "candidate_k": 100,
+      "retrieval_hit_rate_at_k": 0.47373288938216795,
+      "metrics": {
+        "popularity": {
+          "hit_rate_at_10": 0.08546059933407325,
+          "ndcg_at_10": 0.043120256936245834,
+          "catalog_coverage_at_10": 0.055074257425742575
+        },
+        "retrieval_only": {
+          "hit_rate_at_10": 0.11172770995190529,
+          "ndcg_at_10": 0.05566145427307287,
+          "catalog_coverage_at_10": 0.09900990099009901
+        },
+        "student_distilled": {
+          "hit_rate_at_10": 0.052349241583425826,
+          "ndcg_at_10": 0.025024986436884798,
+          "catalog_coverage_at_10": 0.04517326732673267
+        }
+      },
+      "protocol": "full warm-catalog retrieval; no target injection; single next-positive-rating target per query"
+    },
+    "notes": "CPU HNSW on small real catalog; no large-catalog scaling claim"
+  },
+  "limitations": [
+    "One fixed seed/configuration, not a tuned benchmark or significance claim.",
+    "MovieLens rating timestamps are not verified viewing order or impression logs.",
+    "Positive threshold >=4; unobserved negatives are not known dislikes.",
+    "Test is chronological with rolling observed histories and a fixed warm catalog.",
+    "Offline latency excludes queues/network; no production QPS or multi-GPU speedup is inferred."
+  ],
+  "validation_selected_variant": "retrieval_only"
+}

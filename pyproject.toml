@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neural-movie-recommendation"
+version = "1.0.0"
+description = "MovieLens retrieval, sequence ranking, distillation, and reproducible inference experiments"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Shubo Sun"}]
+dependencies = ["numpy>=1.26,<3", "torch>=2.3,<3"]
+
+[project.optional-dependencies]
+ann = ["faiss-cpu>=1.8,<2"]
+notebook = ["ipykernel>=6", "nbformat>=5", "nbclient>=0.10"]
+
+[project.scripts]
+recsys-train = "recsys.run:main"
+recsys-recommend = "recsys.recommend:main"
+recsys-download = "recsys.download:main"
+
+[tool.setuptools.packages.find]
+include = ["recsys*"]

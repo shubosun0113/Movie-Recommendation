@@ -1,0 +1,2 @@
+# Optional CPU approximate-nearest-neighbor experiment.
+faiss-cpu>=1.8,<2
