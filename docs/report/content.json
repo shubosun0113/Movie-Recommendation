@@ -1,0 +1,698 @@
+{
+  "title": "Neural Movie Recommendation: Technical Report",
+  "author": "Shubo Sun",
+  "date": "2026-11-28",
+  "source_commit": "523fea614fcd6c1fd8abfec3f6da036b9f1c136e",
+  "pages": [
+    {
+      "kicker": "01 / Project overview",
+      "title": "Neural Movie\nRecommendation",
+      "subtitle": "Retrieval, sequence ranking, and inference optimization",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "<b>Abstract.</b> This project studies next-positive-rating recommendation on MovieLens 100K. A PyTorch pipeline combines chronological data preparation, two-tower candidate retrieval, optional GRU reranking, and compact-student distillation. It evaluates recommendation quality separately from CPU inference cost. The main result is that retrieval-only outperforms popularity and every tested reranker. Distillation improves the small student relative to its undistilled control, while compiler gains vary between recorded and reproduced runs. The repository includes executable code, saved weights, a notebook, tests, and auditable result artifacts. [1-3]"
+        },
+        {
+          "kind": "stats",
+          "values": [
+            [
+              "11.17%",
+              "Test Hit Rate@10\nRetrieval-only"
+            ],
+            [
+              "+30.74%",
+              "Relative HR@10 gain\nVersus popularity"
+            ],
+            [
+              "64.60%",
+              "Smaller saved student state\nVersus GRU teacher"
+            ]
+          ]
+        },
+        {
+          "kind": "h2",
+          "text": "Research questions"
+        },
+        {
+          "kind": "p",
+          "text": "<b>Recommendation:</b> Does learned history-based retrieval improve on a popularity baseline under a global chronological split? Does an order-sensitive reranker add value beyond retrieval scores?"
+        },
+        {
+          "kind": "p",
+          "text": "<b>Compression and execution:</b> Can teacher guidance improve a smaller ranker, and which engineering changes reduce the cost of scoring candidates without changing the evaluation protocol?"
+        },
+        {
+          "kind": "h2",
+          "text": "Main finding and scope"
+        },
+        {
+          "kind": "p",
+          "text": "Validation NDCG@10 selects the retrieval-only path. Its test NDCG@10 is 0.055661; GRU reranking reaches 0.025865. This outcome makes model selection as important as model complexity. The experiment is a research work sample with one fixed seed and configuration; it measures neither online business lift nor production service performance. [2]"
+        },
+        {
+          "kind": "note",
+          "text": "<b>Reading guide:</b> Data and models, pp. 2-5; evaluation and quality, pp. 6-7; inference measurements, p. 8; reproduction and software, p. 9; limitations and next experiments, p. 10; references and provenance, p. 11."
+        }
+      ]
+    },
+    {
+      "kicker": "02 / Data and protocol",
+      "title": "Chronological data preparation",
+      "subtitle": "Prediction target: the next eligible positive rating event",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "MovieLens 100K contains 100,000 ratings from 943 users on 1,682 movies. The pipeline uses user ID, movie ID, rating, and timestamp; demographics, text, and image metadata are not inputs. A rating of at least 4 defines a positive event, yielding 55,375 positives in this run. Rating timestamps establish event order, not verified viewing order. [2,4,5]"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Quantity",
+              "Recorded value",
+              "Interpretation"
+            ],
+            [
+              "Warm catalog",
+              "1,616 movies",
+              "IDs observed by the training cutoff, including low-only ratings"
+            ],
+            [
+              "Training examples",
+              "42,740",
+              "Eligible positives at or before the 80th-percentile timestamp"
+            ],
+            [
+              "Validation examples",
+              "5,414",
+              "Eligible positives after train and through the 90th percentile"
+            ],
+            [
+              "Test examples",
+              "5,406",
+              "Eligible positives after the validation cutoff"
+            ]
+          ],
+          "widths": [
+            1.15,
+            0.85,
+            2.4
+          ]
+        },
+        {
+          "kind": "h2",
+          "text": "Global time boundaries"
+        },
+        {
+          "kind": "p",
+          "text": "The 80th and 90th percentiles of <i>all raw event timestamps</i> define cutoffs 889237269 and 891382271. These produce approximately 80/10/10 periods; tied timestamps can prevent exact fractions. This is a global temporal split. The fixed catalog is learned from the training period, so future movie IDs cannot gain embeddings through validation or test. It does not reconstruct movie-release availability at each historical instant. [1,2]"
+        },
+        {
+          "kind": "h2",
+          "text": "Two distinct representations of history"
+        },
+        {
+          "kind": "p",
+          "text": "<b>Neural input:</b> the last 20 distinct positive-rated movies in event order, padded on the right with ID 0. <b>Exclusion mask:</b> every previously rated catalog movie at every rating level, including older positives omitted from the truncated history. Keeping these separate prevents an already rated movie from becoming eligible simply because it falls outside the model input window. [1]"
+        },
+        {
+          "kind": "p",
+          "text": "Queries at the same timestamp are formed before any event in that group updates history. Earlier tied groups have deterministic item-ID ordering. Validation and test histories roll forward with earlier observed events, while model weights remain frozen. [1]"
+        },
+        {
+          "kind": "h2",
+          "text": "Eligibility and the evaluation population"
+        },
+        {
+          "kind": "p",
+          "text": "The recorded test excludes 66 cold-item targets and 157 events with no past positive history. Validation excludes 29 and 231, respectively; training excludes 1,332 history-free events. Repeat-target and no-eligible-negative exclusions are implemented but have zero counts here. These rules define a warm-item, history-available task; the reported quality does not estimate cold-start performance. Raw ratings are downloaded separately under the GroupLens terms. [1,2,5]"
+        }
+      ]
+    },
+    {
+      "kicker": "03 / Candidate retrieval",
+      "title": "Two-tower retrieval",
+      "subtitle": "A factorized score makes catalog vectors reusable across queries",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "For a history H of up to 20 positive movies, a shared 32-dimensional item table supplies both history and catalog embeddings. The query tower applies masked mean pooling followed by a 32-64-32 MLP; the item tower is a separate 32-64-32 MLP. Both use a ReLU hidden layer and L2-normalized outputs. There is no user-ID embedding table. [1]"
+        },
+        {
+          "kind": "diagram"
+        },
+        {
+          "kind": "formula",
+          "text": "z<sub>H</sub> = normalize(f(mean<sub>i in H</sub> E<sub>i</sub>)), &nbsp; v<sub>i</sub> = normalize(g(E<sub>i</sub>))"
+        },
+        {
+          "kind": "h2",
+          "text": "Exact eligible-catalog training objective"
+        },
+        {
+          "kind": "p",
+          "text": "Let A<sub>b</sub> be the warm catalog excluding the full prior-rating set for example b, with the current positive target i<sub>b</sub><super>+</super> retained. Training scores use temperature 0.1. Both towers and the shared embedding table receive gradients from full-catalog cross-entropy; this run does not use sampled softmax or the optional in-batch contrastive helper. [1]"
+        },
+        {
+          "kind": "formula",
+          "text": "s<sub>bi</sub> = z<sub>H_b</sub><super>T</super>v<sub>i</sub> / 0.1"
+        },
+        {
+          "kind": "formula",
+          "text": "L<sub>ret</sub> = -(1/B) sum<sub>b</sub> log [ exp(s<sub>b,+</sub>) / sum<sub>j in A_b</sub> exp(s<sub>bj</sub>) ]"
+        },
+        {
+          "kind": "p",
+          "text": "The gradient with respect to a single-example logit is its softmax probability minus its target indicator. It encourages the observed target to score above eligible competitors. Full-catalog normalization is feasible here because the warm catalog contains only 1,616 movies. [1]"
+        },
+        {
+          "kind": "h2",
+          "text": "Inference and complexity"
+        },
+        {
+          "kind": "p",
+          "text": "Once weights are fixed, the item vectors are cached. A query scores them with matrix multiplication, applies complete seen-item filtering, and returns the highest-scoring items. The common positive temperature can be omitted at inference without changing order. The retriever has 60,128 parameters, including its padding row. Dense scoring and exclusion masks remain proportional to catalog size; this experiment does not establish million-item scalability. [1]"
+        }
+      ]
+    },
+    {
+      "kicker": "04 / Sequence model",
+      "title": "GRU candidate reranking",
+      "subtitle": "Sequence information is tested as an additional modeling choice",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "The sequence ranker reorders the retriever's top 100 eligible movies. It has its own 32-dimensional embeddings and a single-layer, unidirectional GRU with 64 hidden units. The GRU processes rating-event order from a zero initial state. The implementation selects the last valid output and projects it to a 32-dimensional query, so trailing padding cannot replace the final observed state. [1,8]"
+        },
+        {
+          "kind": "h2",
+          "text": "Candidate-conditioned scoring"
+        },
+        {
+          "kind": "formula",
+          "text": "q = W<sub>q</sub>h<sub>last valid</sub> + b<sub>q</sub>"
+        },
+        {
+          "kind": "formula",
+          "text": "u(H,i) = [q; e<sub>i</sub>; q * e<sub>i</sub>; |q - e<sub>i</sub>|]"
+        },
+        {
+          "kind": "formula",
+          "text": "a(H,i) = W<sub>2</sub> ReLU(W<sub>1</sub>u(H,i) + b<sub>1</sub>) + b<sub>2</sub>"
+        },
+        {
+          "kind": "p",
+          "text": "The asterisk denotes elementwise multiplication. The concatenated interaction vector has width 128; the scoring MLP maps 128 to 64 to one uncalibrated relevance logit. History encoding is computed once per query, then all candidate interactions are scored together. The model contains 80,961 parameters. Its nonlinear joint scorer cannot be replaced with the retriever's independently cached-vector dot product. [1]"
+        },
+        {
+          "kind": "h2",
+          "text": "Hard and uniform comparison candidates"
+        },
+        {
+          "kind": "p",
+          "text": "Each training list places the observed positive first, followed by up to eight distinct unobserved movies. Normally four negatives are the frozen retriever's highest-scoring eligible items and four are sampled uniformly without replacement from the remainder. The least-available row caps the negative count for a batch. Sampling excludes the positive and all earlier rated movies; it does not look up future positives. [1]"
+        },
+        {
+          "kind": "formula",
+          "text": "L<sub>pair</sub> = (1/(B J)) sum<sub>b,j</sub> log(1 + exp(a<sub>bj</sub><super>-</super> - a<sub>b</sub><super>+</super>))"
+        },
+        {
+          "kind": "p",
+          "text": "This pairwise logistic objective encourages the positive to score above J sampled alternatives. It is related to the ranking objective used in BPR, but the project uses its own neural architecture and mixed sampler. Unobserved movies are comparison items, not confirmed dislikes. The same sampler is used for the student experiments. [1,7]"
+        },
+        {
+          "kind": "note",
+          "text": "<b>Training versus evaluation:</b> placing the known positive in a training list is supervised learning. At evaluation, the answer is never inserted into the top-100 candidate set. Every missing target remains a miss after reranking."
+        },
+        {
+          "kind": "p",
+          "text": "The additional modeling capacity is a hypothesis to test. Its higher parameter count and order sensitivity do not guarantee better recommendations; the quality comparison on page 7 determines whether the reranking step adds value. [2]"
+        }
+      ]
+    },
+    {
+      "kicker": "05 / Compression",
+      "title": "Compact student and distillation",
+      "subtitle": "A controlled comparison separates architecture size from teacher guidance",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "The student replaces the recurrent encoder with masked mean pooling, uses 16-dimensional embeddings and a 16-to-16 query projection, and reduces the interaction MLP to 64-32-1. It contains 28,257 parameters and cannot encode history order. Its smaller architecture creates the size reduction; knowledge distillation changes the training signal. [1,6]"
+        },
+        {
+          "kind": "p",
+          "text": "Two students start from identical weights and use the same examples, seeded batch ordering, frozen retriever, negative-sampling procedure, epoch count, and optimizer settings. The plain student minimizes pairwise loss. The distilled student also matches the frozen GRU teacher's distribution over the same positive-and-negative candidate list. [1]"
+        },
+        {
+          "kind": "formula",
+          "text": "p<sub>T</sub> = softmax(a<sub>T</sub>/T), &nbsp; p<sub>S</sub> = softmax(a<sub>S</sub>/T), &nbsp; T = 2"
+        },
+        {
+          "kind": "formula",
+          "text": "L<sub>KD</sub> = (1 - lambda)L<sub>pair</sub> + lambda T<super>2</super> KL(p<sub>T</sub> || p<sub>S</sub>)"
+        },
+        {
+          "kind": "p",
+          "text": "With lambda = 0.5, <b>both mixture coefficients are 0.5</b>. KL divergence is directed from the teacher to the student and averaged across batch rows. The teacher stays in evaluation mode with no gradient updates. Soft targets expose the teacher's relative preference among candidates, while the supervised term preserves the positive-ranking objective. [1,6]"
+        },
+        {
+          "kind": "figure",
+          "path": "docs/report/assets/checkpoint_size.png",
+          "caption": "Figure 1. Saved state-dictionary bytes in the original run. The 64.60% reduction is a checkpoint-size comparison, not a measurement of peak RAM or device memory. [2]"
+        },
+        {
+          "kind": "h2",
+          "text": "Observed benefit and its denominator"
+        },
+        {
+          "kind": "p",
+          "text": "Test NDCG@10 rises from 0.023587 for the plain student to 0.025025 for the distilled student, a 6.10% relative gain. The distilled student remains below the GRU teacher (0.025865) and retrieval-only (0.055661). The evidence supports a gain within this compact architecture and setup; it does not establish that compression preserves the strongest model's quality. [2]"
+        }
+      ]
+    },
+    {
+      "kicker": "06 / Experimental design",
+      "title": "Evaluation and model selection",
+      "subtitle": "Quality is measured on the complete recommendation path",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "Five variants share the same 5,414 validation and 5,406 test queries: popularity, retrieval-only, GRU reranking, a plain student, and a distilled student. Popularity uses fixed training-period positive-event counts and the same seen-item exclusions. Retrieval-only retains its original top-ten order; each reranker reorders the retrieved top 100. [1,2]"
+        },
+        {
+          "kind": "h2",
+          "text": "Metrics with one observed relevant target"
+        },
+        {
+          "kind": "p",
+          "text": "For Q eligible queries, let r<sub>b</sub> be the one-based rank of the target; a target absent from the recommendations contributes zero. Each query has one relevant item, so ideal discounted gain is one. [1]"
+        },
+        {
+          "kind": "formula",
+          "text": "HR@k = (1/Q) sum<sub>b</sub> 1{r<sub>b</sub> &lt;= k}"
+        },
+        {
+          "kind": "formula",
+          "text": "NDCG@k = (1/Q) sum<sub>b</sub> [ 1{r<sub>b</sub> &lt;= k} / log<sub>2</sub>(r<sub>b</sub> + 1) ]"
+        },
+        {
+          "kind": "p",
+          "text": "At rank 1, a query contributes 1 to both metrics. At rank 5, it contributes 1 to HR@10 and approximately 0.3869 to NDCG@10. A miss contributes zero to both. Catalog coverage is the fraction of warm movies appearing at least once in a recommended top ten. Metrics are averaged over events, so users with more eligible events contribute more weight. [1]"
+        },
+        {
+          "kind": "h2",
+          "text": "Candidate availability and answer leakage"
+        },
+        {
+          "kind": "p",
+          "text": "The target is never injected into evaluation candidates. Test retrieval HR@100 is 47.37%, placing a ceiling on targets that downstream rerankers can recover. This target-recall measure differs from HNSW overlap with exact nearest neighbors. Histories contain only earlier observations, and all models stay frozen as the evaluation timeline advances. [1,2]"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Fixed setting",
+              "Configuration"
+            ],
+            [
+              "Training order",
+              "Retriever, GRU teacher, plain student, distilled student"
+            ],
+            [
+              "Schedule",
+              "Seed 7; 3 epochs per model; batch size 256"
+            ],
+            [
+              "Optimization",
+              "AdamW; learning rate 0.001; weight decay 0.0001"
+            ],
+            [
+              "Stability / candidate settings",
+              "Gradient-norm clip 1; history 20; retrieval candidates 100"
+            ],
+            [
+              "Default selection",
+              "Highest validation NDCG@10 among the five base variants"
+            ]
+          ],
+          "widths": [
+            1.35,
+            3
+          ]
+        },
+        {
+          "kind": "p",
+          "text": "Validation selects retrieval-only in both runs. Test results describe the selected model and comparison variants without retuning against test outcomes. The repeat run uses the same seed and configuration, so exact agreement demonstrates replication of this experiment rather than uncertainty across seeds. Future model selection needs a fresh evaluation plan once repeated inspection influences design choices. [2,3]"
+        }
+      ]
+    },
+    {
+      "kicker": "07 / Recommendation results",
+      "title": "Retrieval is the strongest model",
+      "subtitle": "A useful negative result: additional reranking reduces quality",
+      "blocks": [
+        {
+          "kind": "figure",
+          "path": "docs/report/assets/quality_comparison.png",
+          "caption": "Figure 2. Test quality on 5,406 eligible events. All values reproduce exactly for the same seed and configuration; no confidence intervals are estimated. [2,3]"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Model",
+              "Validation NDCG@10",
+              "Test NDCG@10",
+              "Test coverage@10"
+            ],
+            [
+              "Popularity",
+              "0.047305",
+              "0.043120",
+              "5.51%"
+            ],
+            [
+              "Two-tower retrieval",
+              "0.060059",
+              "0.055661",
+              "9.90%"
+            ],
+            [
+              "GRU reranker",
+              "0.025501",
+              "0.025865",
+              "8.17%"
+            ],
+            [
+              "Student, plain",
+              "0.022350",
+              "0.023587",
+              "6.87%"
+            ],
+            [
+              "Student, distilled",
+              "0.025537",
+              "0.025025",
+              "4.52%"
+            ]
+          ],
+          "widths": [
+            1.7,
+            1.1,
+            1.1,
+            1.1
+          ]
+        },
+        {
+          "kind": "h2",
+          "text": "Magnitude and interpretation"
+        },
+        {
+          "kind": "p",
+          "text": "Retrieval improves test HR@10 from 8.5461% to 11.1728%: a <b>30.74% relative gain</b> and <b>2.6267 percentage-point</b> absolute increase. GRU reranking falls to 5.5494%; the distilled student reaches 5.2349%. The compression result therefore cannot be presented as an improvement over the strongest retrieval configuration. [2]"
+        },
+        {
+          "kind": "p",
+          "text": "Top-100 recall constrains every reranker, but cannot explain why reranking loses to retrieval's original top-ten order within the same pool. Candidate-distribution mismatch, loss design, missing retrieval-score features, and insufficient training are hypotheses for further experiments, not measured causes. [1,2]"
+        },
+        {
+          "kind": "p",
+          "text": "Distillation improves the plain student's NDCG@10 while coverage falls from 6.87% to 4.52%. Better ranking of observed positives does not establish broader diversity, online engagement, or causal business impact. [2]"
+        }
+      ]
+    },
+    {
+      "kicker": "08 / Inference engineering",
+      "title": "Latency depends on the workload",
+      "subtitle": "Original and reproduced CPU measurements are reported separately",
+      "blocks": [
+        {
+          "kind": "figure",
+          "path": "docs/report/assets/latency_reproduction.png",
+          "caption": "Figure 3. Warm median ms per batch of 16: two CPU threads, 10 warmups, 100 timed calls. Ranking-only and retrieval-plus-ranking are distinct scopes. [2,3]"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Comparison",
+              "Original run",
+              "Reproduction"
+            ],
+            [
+              "Student ranking: eager / compiled",
+              "0.314918 / 0.092221 ms",
+              "0.162063 / 0.142138 ms"
+            ],
+            [
+              "Ranking speedup",
+              "3.41x",
+              "1.14x"
+            ],
+            [
+              "Pipeline: eager / compiled",
+              "0.562329 / 0.506311 ms",
+              "0.574263 / 0.550443 ms"
+            ],
+            [
+              "Pipeline latency reduction",
+              "9.96%",
+              "4.15%"
+            ],
+            [
+              "First call, including compilation",
+              "1.174 seconds",
+              "14.229 seconds"
+            ]
+          ],
+          "widths": [
+            1.65,
+            1.4,
+            1.4
+          ]
+        },
+        {
+          "kind": "p",
+          "text": "The compiled function is the student's candidate-scoring method, also used by the pipeline. Warm gains exclude compilation startup, and quality is checked separately. Histories contain up to 20 items with 100 candidates. The original CPU model is unknown; host load and runtime differences limit timing comparability. [1-3,9]"
+        },
+        {
+          "kind": "h2",
+          "text": "What did and did not help"
+        },
+        {
+          "kind": "p",
+          "text": "Vectorization reuses one history encoding per query. Cached item vectors avoid repeated item-tower computation. In the original run, HNSW took 1.626 ms versus 0.300 ms for cached exact retrieval on this small catalog. Its 100% top-100 neighbor overlap on 16 timed queries is not 100% relevance recall. Linear-only INT8 accelerated isolated student scoring but slowed the pipeline to 0.676 ms and slightly reduced test quality. [2]"
+        },
+        {
+          "kind": "note",
+          "text": "<b>Measurement boundary:</b> in-process batches exclude networking, queueing, serialization, and concurrent load. These timings do not establish production capacity or per-request tail latency."
+        }
+      ]
+    },
+    {
+      "kicker": "09 / Reproduction and software",
+      "title": "From source to a verified run",
+      "subtitle": "Commands, artifacts, and checks make the work sample inspectable",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "The repository separates the preserved experiment under runs/movielens_cpu/ from the November 28 verification under runs/reproduced_cpu/. Original JSON, weights, and profile are retained unchanged. The rerun exactly matches all 15 base-model test quality values: HR@10, NDCG@10, and catalog coverage for five variants. Source hashes and the ratings checksum are captured in the verification artifacts. [1-3]"
+        },
+        {
+          "kind": "h2",
+          "text": "Reproduce the Linux CPU configuration"
+        },
+        {
+          "kind": "codebox",
+          "lines": [
+            "python -m venv .venv",
+            "source .venv/bin/activate",
+            "python -m pip install -r requirements-cpu-lock.txt",
+            "python -m pip install --no-deps -e .",
+            "python -m unittest discover -s tests -v",
+            "python -m recsys.download --out data/ml-100k",
+            "python -m recsys.run --data data/ml-100k/u.data --device cpu \\",
+            "  --seed 7 --epochs 3 --batch-size 256 --threads 2 \\",
+            "  --max-history 20 --candidates 100 --negatives 8 --repeats 100 \\",
+            "  --compile --ann --out runs/my_reproduction"
+          ]
+        },
+        {
+          "kind": "p",
+          "text": "The verified environment uses Python 3.12.14, NumPy 2.5.5, PyTorch 2.15.0+cpu, and Faiss 1.16.0. It runs one process with two PyTorch threads on an AMD EPYC 9V74 host. These are reproduction-environment facts; missing historical library versions and hardware details are not inferred. Data download remains subject to the original terms. [3,5]"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Software component",
+              "Evidence / behavior"
+            ],
+            [
+              "Data and metric tests",
+              "10 tests passed: chronology, masks, negative eligibility, metric arithmetic, padding, and offline inference"
+            ],
+            [
+              "Training and notebook",
+              "Synthetic smoke and full MovieLens run passed; five notebook code cells executed sequentially in-process"
+            ],
+            [
+              "Saved-weight demonstration",
+              "Offline CLI returns unseen movie IDs and scores; training-popularity fallback handles empty recognized histories"
+            ],
+            [
+              "Automation",
+              "GitHub Actions CPU workflow passed for source snapshot 523fea6; full timing benchmarks remain separate"
+            ]
+          ],
+          "widths": [
+            1.2,
+            3.2
+          ]
+        },
+        {
+          "kind": "p",
+          "text": "The notebook was checked through in-process IPython because this environment blocked launching a separate socket-based kernel. Optional CUDA, AMP, and DDP paths are implemented but were not exercised. New training runs require their own output directory unless overwrite is explicitly requested, protecting the preserved evidence. [1,3]"
+        },
+        {
+          "kind": "codebox",
+          "lines": [
+            "python -m recsys.recommend --history 50 172 1 --seen-items 99 --top-n 5",
+            "python scripts/summarize_results.py --check"
+          ]
+        }
+      ]
+    },
+    {
+      "kicker": "10 / Interpretation and next steps",
+      "title": "Limits and a focused research plan",
+      "subtitle": "The next experiment should address the largest unresolved uncertainty",
+      "blocks": [
+        {
+          "kind": "p",
+          "text": "The strongest supported conclusion is that the two-tower retriever improves on popularity for the defined warm-catalog, chronological task. Student distillation and CPU compilation provide separate, narrower findings. Their benefits do not justify replacing the validation-selected retriever with a weaker reranker. [2,3]"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Order",
+              "Open question",
+              "Proposed experiment and success criterion"
+            ],
+            [
+              "1",
+              "Why does reranking lose useful order?",
+              "On validation only, compare retrieval-score features, hard-negative mixtures, and candidate sizes; require NDCG@10 above retrieval-only."
+            ],
+            [
+              "2",
+              "Does the gain survive repetition?",
+              "Repeat fixed configurations across seeds; report variability and user-cluster bootstrap intervals to account for repeated events per user."
+            ],
+            [
+              "3",
+              "Which users and items benefit?",
+              "Report history-length, activity, and popularity slices; introduce a separate cold-start protocol and content-aware baseline."
+            ],
+            [
+              "4",
+              "Where is the quality-cost frontier?",
+              "Sweep batch size, candidate count, history length, and CPU threads; compare equal-quality configurations with startup cost recorded."
+            ],
+            [
+              "5",
+              "How would the method scale?",
+              "Evaluate larger catalogs with explicit memory, retrieval recall, and latency budgets; test sampling and ANN settings on that workload."
+            ]
+          ],
+          "widths": [
+            0.42,
+            1.2,
+            2.9
+          ]
+        },
+        {
+          "kind": "h2",
+          "text": "Data and inference limits"
+        },
+        {
+          "kind": "p",
+          "text": "MovieLens contains selected, observed ratings, without complete exposure, click, or watch-time logs. Unobserved comparisons are not verified negatives. The fixed warm catalog and history eligibility rules exclude important cold-start cases, while one event-weighted metric can conceal differences across users. Dense catalog scoring, dense seen masks, and replicated embeddings also constrain scale. [1,2,5]"
+        },
+        {
+          "kind": "p",
+          "text": "An online product would additionally need agreed success metrics, reliable feature and model versioning, monitoring for data and quality shifts, retraining policy, and evaluation under real request load. The existing offline CLI and CI checks support development; they are not evidence that these operational systems have been deployed. [1]"
+        },
+        {
+          "kind": "h2",
+          "text": "Relevance of this work sample"
+        },
+        {
+          "kind": "p",
+          "text": "The project demonstrates problem framing, reproducible model training, careful candidate evaluation, controlled comparisons, and interpretation of unsuccessful optimizations. Those skills transfer to applied ML work. Advertising bidding or budget pacing would still require a distinct objective, auction and constraint modeling, appropriate logs, and policy evaluation. None of those outcomes is claimed by this movie-rating experiment."
+        }
+      ]
+    },
+    {
+      "kicker": "11 / References and provenance",
+      "title": "Evidence and project history",
+      "subtitle": "Source artifacts distinguish measured results from background methods",
+      "blocks": [
+        {
+          "kind": "ref",
+          "text": "[1] Sun, S. <i>Movie-Recommendation source snapshot</i>, commit 523fea614fcd6c1fd8abfec3f6da036b9f1c136e. <link href=\"https://github.com/shubosun0113/Movie-Recommendation/tree/523fea614fcd6c1fd8abfec3f6da036b9f1c136e\" color=\"#217f85\">Repository, code, and documentation</link>. Model definitions: recsys/models.py; training: recsys/training.py; protocol: recsys/data.py and recsys/evaluation.py."
+        },
+        {
+          "kind": "ref",
+          "text": "[2] Sun, S. <i>Preserved CPU experiment artifacts</i>. <link href=\"https://github.com/shubosun0113/Movie-Recommendation/blob/523fea614fcd6c1fd8abfec3f6da036b9f1c136e/runs/movielens_cpu/results.json\" color=\"#217f85\">Original results JSON</link>, <link href=\"https://github.com/shubosun0113/Movie-Recommendation/blob/523fea614fcd6c1fd8abfec3f6da036b9f1c136e/runs/movielens_cpu/checkpoint.pt\" color=\"#217f85\">checkpoint</link>, and <link href=\"https://github.com/shubosun0113/Movie-Recommendation/blob/523fea614fcd6c1fd8abfec3f6da036b9f1c136e/runs/movielens_cpu/profile.txt\" color=\"#217f85\">profile</link>. Source for original metrics, dimensions, configuration, and latency measurements."
+        },
+        {
+          "kind": "ref",
+          "text": "[3] Sun, S. <i>CPU reproduction and verification</i>, November 28, 2026. <link href=\"https://github.com/shubosun0113/Movie-Recommendation/blob/523fea614fcd6c1fd8abfec3f6da036b9f1c136e/runs/reproduced_cpu/results.json\" color=\"#217f85\">Reproduced results</link> and <link href=\"https://github.com/shubosun0113/Movie-Recommendation/blob/523fea614fcd6c1fd8abfec3f6da036b9f1c136e/runs/reproduced_cpu/verification.json\" color=\"#217f85\">verification record</link>. Remote source-snapshot check: <link href=\"https://github.com/shubosun0113/Movie-Recommendation/actions/runs/46186007439\" color=\"#217f85\">successful GitHub Actions run</link>."
+        },
+        {
+          "kind": "ref",
+          "text": "[4] Harper, F. M., and Konstan, J. A. (2015). <i>The MovieLens Datasets: History and Context.</i> ACM Transactions on Interactive Intelligent Systems 5(4), Article 19. <link href=\"https://doi.org/10.1145/2827872\" color=\"#217f85\">doi:10.1145/2827872</link>."
+        },
+        {
+          "kind": "ref",
+          "text": "[5] GroupLens Research. <i>MovieLens 100K dataset README</i>. <link href=\"https://files.grouplens.org/datasets/movielens/ml-100k-README.txt\" color=\"#217f85\">Official dataset description and usage terms</link>. Accessed November 28, 2026."
+        },
+        {
+          "kind": "ref",
+          "text": "[6] Hinton, G., Vinyals, O., and Dean, J. (2015). <i>Distilling the Knowledge in a Neural Network.</i> <link href=\"https://arxiv.org/abs/1503.02531\" color=\"#217f85\">arXiv:1503.02531</link>. Background for softened teacher distributions; the implemented objective is specified by [1]."
+        },
+        {
+          "kind": "ref",
+          "text": "[7] Rendle, S., Freudenthaler, C., Gantner, Z., and Schmidt-Thieme, L. (2009). <i>BPR: Bayesian Personalized Ranking from Implicit Feedback.</i> Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence. <link href=\"https://proceedings.mlr.press/r7/rendle09a.html\" color=\"#217f85\">Primary proceedings record</link>."
+        },
+        {
+          "kind": "ref",
+          "text": "[8] PyTorch contributors. <i>GRU - PyTorch 2.15 documentation.</i> <link href=\"https://docs.pytorch.org/docs/2.15/generated/torch.nn.GRU.html\" color=\"#217f85\">Versioned API and recurrent equations</link>. Accessed November 28, 2026."
+        },
+        {
+          "kind": "ref",
+          "text": "[9] PyTorch contributors. <i>torch.compile - PyTorch 2.15 documentation.</i> <link href=\"https://docs.pytorch.org/docs/2.15/generated/torch.compile.html\" color=\"#217f85\">Versioned compiler API</link>. Accessed November 28, 2026. Project speedups come from [2,3], not the API documentation."
+        },
+        {
+          "kind": "h2",
+          "text": "Attribution and publication history"
+        },
+        {
+          "kind": "small",
+          "text": "The project originated in a coursework learning context and was later extended. The supplied archive credits <link href=\"https://github.com/cesinata/recommender-systems\" color=\"#217f85\">cesinata/recommender-systems</link> as a learning reference; its evaluation protocol differs, so its metrics are not comparison results here. Current documentation, packaging, and verification were prepared with AI assistance. Source and report commit dates reflect the November 2026 publication work. [1]"
+        },
+        {
+          "kind": "small",
+          "text": "This report describes the implementation at source snapshot 523fea6 and the two preserved experiment records. The report itself is a later addition to the repository. Raw MovieLens ratings are excluded; attribution and terms are retained in THIRD_PARTY_NOTICES.md. No employer data or proprietary production code is included. [1,5]"
+        },
+        {
+          "kind": "note",
+          "text": "<b>Traceability:</b> the reproduction JSON records source hashes; verification.json records original-artifact and dataset checksums. Figures in this report are regenerated from the committed result JSON files, not manually estimated values."
+        }
+      ]
+    }
+  ]
+}

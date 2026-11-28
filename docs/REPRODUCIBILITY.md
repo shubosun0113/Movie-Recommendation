@@ -70,7 +70,7 @@ Training writes a `results.json` and `checkpoint.pt`. The report captures argume
 | Gradient clipping | Norm 1 |
 | Retrieval objective | Full eligible-catalog softmax, temperature 0.1 |
 | Ranking negatives | Up to 8 distinct unobserved items: hard + uniform |
-| Distillation | Pairwise loss + 0.5 * temperature-squared KL, temperature 2 |
+| Distillation | 0.5 * pairwise loss + 0.5 * temperature-squared KL, temperature 2 |
 | Evaluation | Top 100 retrieved candidates; HR@10/NDCG@10 |
 
 See [methodology](METHODOLOGY.md) for the precise objectives and eligibility rules. GPU count changes global batch size unless adjusted, so distributed runs are not automatically comparable to this configuration.

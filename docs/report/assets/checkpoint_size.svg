@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="489.6pt" height="129.6pt" viewBox="0 0 489.6 129.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>checkpoint size</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>checkpoint size</dc:title>
+    <dc:date>2026-11-28T15:32:14.288287</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 129.6 
+L 489.6 129.6 
+L 489.6 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 93.024 88.128 
+L 484.704 88.128 
+L 484.704 36.288 
+L 93.024 36.288 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 93.024 88.128 
+L 93.024 36.288 
+" clip-path="url(#p3e102ee382)" style="fill: none; stroke: #e7edf1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m86c73a1e62" d="M 0 0 
+L 0 3.5 
+" style="stroke: #4d6272; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m86c73a1e62" x="93.024" y="88.128" style="fill: #4d6272; stroke: #4d6272; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4d6272" x="93.024" y="101.966594" transform="rotate(-0 93.024 101.966594)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 186.281143 88.128 
+L 186.281143 36.288 
+" clip-path="url(#p3e102ee382)" style="fill: none; stroke: #e7edf1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m86c73a1e62" x="186.281143" y="88.128" style="fill: #4d6272; stroke: #4d6272; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4d6272" x="186.281143" y="101.966594" transform="rotate(-0 186.281143 101.966594)">100</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 279.538286 88.128 
+L 279.538286 36.288 
+" clip-path="url(#p3e102ee382)" style="fill: none; stroke: #e7edf1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m86c73a1e62" x="279.538286" y="88.128" style="fill: #4d6272; stroke: #4d6272; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4d6272" x="279.538286" y="101.966594" transform="rotate(-0 279.538286 101.966594)">200</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 372.795429 88.128 
+L 372.795429 36.288 
+" clip-path="url(#p3e102ee382)" style="fill: none; stroke: #e7edf1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m86c73a1e62" x="372.795429" y="88.128" style="fill: #4d6272; stroke: #4d6272; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4d6272" x="372.795429" y="101.966594" transform="rotate(-0 372.795429 101.966594)">300</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 466.052571 88.128 
+L 466.052571 36.288 
+" clip-path="url(#p3e102ee382)" style="fill: none; stroke: #e7edf1; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m86c73a1e62" x="466.052571" y="88.128" style="fill: #4d6272; stroke: #4d6272; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4d6272" x="466.052571" y="101.966594" transform="rotate(-0 466.052571 101.966594)">400</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #203648" x="288.864" y="113.917062" transform="rotate(-0 288.864 113.917062)">Saved state dictionary (KiB; 1 KiB = 1,024 bytes)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_11"/>
+     <g id="text_7">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #203648" x="89.524" y="49.705921" transform="rotate(-0 89.524 49.705921)">GRU teacher</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_12"/>
+     <g id="text_8">
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #203648" x="89.524" y="81.548673" transform="rotate(-0 89.524 81.548673)">Distilled student</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 93.024 88.128 
+L 93.024 36.288 
+" style="fill: none; stroke: #b8c4ce; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 93.024 88.128 
+L 484.704 88.128 
+" style="fill: none; stroke: #b8c4ce; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 93.024 38.644364 
+L 391.56525 38.644364 
+L 391.56525 53.928885 
+L 93.024 53.928885 
+z
+" clip-path="url(#p3e102ee382)" style="fill: #7795aa"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 93.024 70.487115 
+L 198.711482 70.487115 
+L 198.711482 85.771636 
+L 93.024 85.771636 
+z
+" clip-path="url(#p3e102ee382)" style="fill: #258187"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203648" x="396.228107" y="48.770062" transform="rotate(-0 396.228107 48.770062)">327,810 bytes</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203648" x="203.374339" y="80.612813" transform="rotate(-0 203.374339 80.612813)">116,049 bytes</text>
+   </g>
+  </g>
+  <g id="text_11">
+   <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203648" x="4.896" y="11.866359" transform="rotate(-0 4.896 11.866359)">Compact student checkpoint · 64.60% smaller than teacher</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p3e102ee382">
+   <rect x="93.024" y="36.288" width="391.68" height="51.84"/>
+  </clipPath>
+ </defs>
+</svg>

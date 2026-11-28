@@ -1,0 +1,4 @@
+# Optional PDF report generation; not needed for modeling or inference.
+reportlab>=4,<5
+matplotlib>=3.8,<4
+pypdf>=5,<7

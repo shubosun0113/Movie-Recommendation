@@ -8,6 +8,8 @@ A reproducible PyTorch research project on MovieLens 100K. It compares a popular
 
 ## Start here
 
+**[Read the 11-page technical report (PDF)](output/pdf/Neural_Movie_Recommendation_Technical_Report.pdf)** for the complete modeling, evaluation, results, and reproducibility narrative. Its [editable source and build instructions](docs/report/README.md) are also included.
+
 | Reader | Useful starting point |
 |---|---|
 | Reviewing the work sample | [Results and interpretation](docs/RESULTS.md), then [model implementation](recsys/models.py) |
@@ -125,6 +127,7 @@ Add `python -m pip install -r requirements-optional.txt` and the `--ann` flag to
 | `runs/movielens_cpu/` | Preserved recorded metrics, weights, and profile |
 | `runs/reproduced_cpu/` | Separate verification metrics and provenance |
 | `docs/` | Methodology, results, reproducibility, model card, and provenance |
+| `output/pdf/`, `docs/report/` | 11-page technical report, editable content, and artifact-derived figures |
 | `.github/workflows/ci.yml` | Automated CPU tests and a synthetic smoke run |
 
 ## Interpretation and next steps
